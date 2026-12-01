@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07140e">
+  <title>MY ГДЗ — ИИ-помощник</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07140e;--panel:#10251a;--line:#24583b;--green:#39ff88;--gold:#ffd86b;--text:#f2fff6;--muted:#a7c6b2}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#153b27 0,transparent 35%),var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    .app{max-width:820px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:18px 14px calc(14px + env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;gap:12px;padding:8px 2px 18px}.logo{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#174b2d,#0b2115);border:1px solid var(--line);color:var(--green);font-weight:900;font-size:19px;box-shadow:0 0 24px #39ff8822}
+    h1{font-size:20px;margin:0;letter-spacing:.3px}header p{margin:2px 0 0;color:var(--muted);font-size:12px}.status{margin-left:auto;color:var(--green);font-size:12px}
+    .intro{padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#10291c,#0b1c13);margin-bottom:14px}.intro h2{margin:0 0 6px;font-size:19px}.intro p{margin:0;color:var(--muted);font-size:14px}
+    .toolbar{display:flex;gap:8px;margin:0 0 12px}.toolbar select,.toolbar button{background:#10251a;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:13px}
+    #chat{flex:1;min-height:280px;display:flex;flex-direction:column;gap:12px;padding:4px 0 16px}.msg{max-width:88%;padding:12px 14px;border-radius:17px;white-space:pre-wrap;overflow-wrap:anywhere}.bot{align-self:flex-start;background:#10251a;border:1px solid #214b34;border-bottom-left-radius:5px}.user{align-self:flex-end;background:#17452b;border:1px solid #2d7549;border-bottom-right-radius:5px}.who{font-size:11px;color:var(--muted);margin-bottom:4px}
+    .composer{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 15%);padding-top:12px}.inputrow{display:flex;gap:8px;background:#10251a;border:1px solid var(--line);border-radius:18px;padding:8px}.inputrow textarea{flex:1;resize:none;min-height:44px;max-height:140px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:9px}.send{border:0;border-radius:13px;background:var(--green);color:#062011;font-weight:800;padding:0 16px}.send:disabled{opacity:.5}.hint{text-align:center;color:var(--muted);font-size:11px;margin:8px 4px 0}
+    .file{display:none}.attach{display:inline-flex;align-items:center;justify-content:center;width:42px;border-radius:12px;color:var(--gold);font-size:21px;cursor:pointer}.preview{font-size:12px;color:var(--gold);padding:4px 8px}
+    @media(min-width:650px){.app{padding-top:28px}.intro{padding:24px}.msg{max-width:75%}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div class="logo">MY</div><div><h1>MY ГДЗ</h1><p>Твой помощник по школьным заданиям</p></div><div class="status">● онлайн</div></header>
+  <section class="intro"><h2>Привет! Чем займёмся? ☃️</h2><p>Напиши задание или прикрепи фотографию. Я помогу разобраться и объясню решение простыми словами.</p></section>
+  <div class="toolbar">
+    <select id="subject" aria-label="Предмет"><option>Математика</option><option>Русский язык</option><option>Литературное чтение</option><option>Окружающий мир</option><option>Английский язык</option><option>Другой предмет</option></select>
+    <button id="clear" type="button">Очистить чат</button>
+  </div>
+  <main id="chat" aria-live="polite"><div class="msg bot"><div class="who">MY ГДЗ · помощник</div>Привет! 😊 Пришли задание — разберём его шаг за шагом.</div></main>
+  <section class="composer">
+    <div id="preview" class="preview"></div>
+    <div class="inputrow">
+      <label class="attach" for="photo" title="Прикрепить фото">＋</label><input class="file" id="photo" type="file" accept="image/*">
+      <textarea id="message" rows="1" placeholder="Напиши своё задание..." aria-label="Сообщение"></textarea>
+      <button class="send" id="send" type="button">➤</button>
+    </div>
+    <div class="hint">Ответы ИИ могут содержать ошибки — проверяй важные решения.</div>
+  </section>
+</div>
+<script>
+  // Сервер должен предоставлять POST /api/chat и принимать {message, subject, image?}.
+  // API-ключ хранится только на сервере, никогда не добавляй его в этот файл.
+  const chat=document.querySelector('#chat'), input=document.querySelector('#message'), send=document.querySelector('#send');
+  const photo=document.querySelector('#photo'), preview=document.querySelector('#preview');
+  let selectedImage=null;
+  function add(text,kind){const el=document.createElement('div');el.className='msg '+kind;const who=document.createElement('div');who.className='who';who.textContent=kind==='user'?'Ты':'MY ГДЗ · помощник';const body=document.createElement('div');body.textContent=text;el.append(who,body);chat.append(el);chat.scrollTop=chat.scrollHeight;return el}
+  photo.addEventListener('change',()=>{const f=photo.files[0];selectedImage=null;preview.textContent='';if(!f)return;if(!f.type.startsWith('image/')){preview.textContent='Выбери изображение.';return}if(f.size>5*1024*1024){preview.textContent='Фото должно быть меньше 5 МБ.';photo.value='';return}const reader=new FileReader();reader.onload=()=>{selectedImage=reader.result;preview.textContent='Фото прикреплено: '+f.name};reader.readAsDataURL(f)});
+  async function submit(){const message=input.value.trim();if(!message&&!selectedImage)return;add((message||'Реши задание на фото')+(selectedImage?' 📷':''),'user');input.value='';send.disabled=true;const wait=add('Думаю над заданием…','bot');
+    try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,subject:document.querySelector('#subject').value,image:selectedImage})});if(!res.ok)throw new Error('Сервер ответил с ошибкой ('+res.status+').');const data=await res.json();wait.lastChild.textContent=data.answer||data.reply||'Сервер не вернул ответ.';selectedImage=null;photo.value='';preview.textContent=''}
+    catch(e){wait.lastChild.textContent='Не удалось получить ответ: '+e.message+'\n\nПроверь, что сайт опубликован вместе с сервером и настроен адрес /api/chat.'}
+    finally{send.disabled=false;input.focus()}}
+  send.addEventListener('click',submit);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}});
+  document.querySelector('#clear').addEventListener('click',()=>{chat.innerHTML='';add('Чат очищен. Пришли новое задание!','bot')});
+</script>
+</body>
+</html>
