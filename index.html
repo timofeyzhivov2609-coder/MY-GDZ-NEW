@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07120d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MY ГДЗ">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<title>MY ГДЗ — ИИ-помощник</title>
+<style>
+:root{--bg:#07120d;--panel:#10271b;--panel2:#0b1c13;--green:#39ff88;--green2:#13c96b;--gold:#ffd86b;--white:#f4fff7;--muted:#a7c6b2;--line:#245b3c;--red:#ff7888}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 10% 0,#17452b 0,transparent 28rem),radial-gradient(circle at 100% 30%,#123323 0,transparent 24rem),var(--bg);color:var(--white);font-family:Inter,system-ui,-apple-system,sans-serif}
+.snow{position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(#eafff1 1px,transparent 1.5px);background-size:43px 43px}
+.app{position:relative;width:min(900px,calc(100% - 24px));height:min(900px,calc(100dvh - 28px));min-height:560px;margin:14px auto;border:1px solid var(--line);border-radius:24px;background:#091810ed;box-shadow:0 20px 80px #0007;display:flex;flex-direction:column;overflow:hidden}
+header{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;background:#10271b99}
+.logo{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,var(--green),#b5ffd0);color:#052012;font-size:23px;box-shadow:0 0 22px #39ff8850}
+.brand{flex:1;min-width:0}h1{font-size:19px;margin:0;letter-spacing:-.5px}.subtitle{font-size:11px;color:var(--muted);margin-top:3px}
+.status{font-size:11px;color:var(--gold);border:1px solid var(--line);border-radius:30px;padding:7px 10px;white-space:nowrap}
+.topline{padding:10px 20px;color:var(--muted);font-size:12px;border-bottom:1px solid #183725}
+.chat{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.welcome{margin:auto;max-width:480px;text-align:center;padding:20px}.welcome .emoji{font-size:52px;filter:drop-shadow(0 0 18px #39ff8860)}.welcome h2{margin:12px 0 8px;font-size:24px}.welcome p{color:var(--muted);line-height:1.55;font-size:13px}
+.suggestions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}.suggestion{background:#10271b;border:1px solid var(--line);color:var(--white);border-radius:30px;padding:9px 12px;font-size:12px;cursor:pointer}
+.msg{max-width:min(82%,620px);padding:12px 14px;border-radius:17px;line-height:1.6;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:#123d27;border:1px solid #28734a;border-bottom-right-radius:5px}
+.msg.assistant{align-self:flex-start;background:#10271b;border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg img{display:block;max-width:230px;max-height:180px;border-radius:10px;margin-top:8px}
+.msg .who{font-size:10px;color:var(--gold);font-weight:800;margin-bottom:5px}
+.typing{color:var(--muted);font-size:12px;padding:0 20px 8px;display:none}
+.composer{padding:13px 15px 15px;border-top:1px solid var(--line);background:#0b1c13}
+.subjectrow{display:flex;gap:8px;align-items:center;margin-bottom:9px}
+select{background:#10271b;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:8px;font-size:12px;outline:none}
+.inputrow{display:flex;align-items:flex-end;gap:8px;background:#07150e;border:1px solid #28583c;border-radius:16px;padding:8px}
+textarea{flex:1;resize:none;max-height:130px;min-height:42px;background:transparent;border:0;outline:0;color:var(--white);font:inherit;font-size:14px;line-height:1.45;padding:9px}
+.iconbtn,.send{border:0;cursor:pointer;border-radius:12px;height:40px;min-width:40px;display:grid;place-items:center}
+.iconbtn{background:#173424;color:var(--green);font-size:18px}.send{background:linear-gradient(135deg,var(--green),var(--green2));color:#052012;font-size:18px;font-weight:900}
+.send:disabled{opacity:.45;cursor:wait}.footnote{font-size:10px;color:#789986;margin:8px 4px 0}
+#file{display:none}.preview{display:none;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin:0 4px 8px}.preview img{width:42px;height:42px;object-fit:cover;border-radius:8px}.preview button{background:none;border:0;color:var(--red);font-size:17px}
+.actions{display:flex;justify-content:space-between;align-items:center;margin-top:7px}.clear{background:none;border:0;color:var(--muted);font-size:11px;cursor:pointer}
+@media(max-width:600px){.app{width:100%;height:100dvh;min-height:0;margin:0;border-radius:0;border:0}.chat{padding:15px}.msg{max-width:90%}.status{font-size:10px}.topline{padding:8px 16px}}
+</style>
+</head>
+<body><div class="snow"></div>
+<main class="app">
+<header>
+ <div class="logo">✦</div><div class="brand"><h1>MY ГДЗ</h1><div class="subtitle">ИИ-помощник · 4 класс</div></div>
+ <div class="status">❄ NEON AI</div>
+</header>
+<div class="topline">💚 Объясняю по шагам и помогаю понять тему</div>
+<section class="chat" id="chat" aria-live="polite">
+ <div class="welcome" id="welcome">
+  <div class="emoji">📚🎄</div><h2>Привет! Я MY ГДЗ</h2>
+  <p>Напиши задание, задай вопрос или прикрепи фотографию. Разберём всё вместе — спокойно и по шагам!</p>
+  <div class="suggestions">
+   <button class="suggestion">Реши пример 245 + 378</button>
+   <button class="suggestion">Объясни, что такое подлежащее</button>
+   <button class="suggestion">Помоги с задачей</button>
+  </div>
+ </div>
+</section>
+<div class="typing" id="typing">ИИ думает… ✨</div>
+<section class="composer">
+ <div class="subjectrow">
+  <select id="subject" aria-label="Предмет">
+   <option>Математика</option><option>Русский язык</option><option>Литературное чтение</option><option>Окружающий мир</option><option>Английский язык</option><option>Другой предмет</option>
+  </select>
+  <button class="clear" id="newchat">＋ Новый чат</button>
+ </div>
+ <div class="preview" id="preview"><img id="previewImg" alt=""><span id="fileName"></span><button id="removeImage" aria-label="Удалить фото">×</button></div>
+ <div class="inputrow">
+  <button class="iconbtn" id="attach" title="Добавить фото" aria-label="Добавить фото">＋</button>
+  <input id="file" type="file" accept="image/png,image/jpeg,image/webp">
+  <textarea id="prompt" rows="1" placeholder="Напиши сообщение…"></textarea>
+  <button class="send" id="send" aria-label="Отправить">➤</button>
+ </div>
+ <div class="footnote">Не отправляй личные данные или фотографии с личной информацией.</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let history=[],imageData="";
+const MAX_HISTORY=14;
+function addMessage(role,text,image=""){
+ $("welcome")?.remove();
+ const bubble=document.createElement("div");bubble.className="msg "+role;
+ const who=document.createElement("div");who.className="who";who.textContent=role==="user"?"ТЫ":"MY ГДЗ";
+ const body=document.createElement("div");body.textContent=text;
+ bubble.append(who,body);
+ if(image){const img=document.createElement("img");img.src=image;img.alt="Прикреплённое задание";bubble.append(img)}
+ $("chat").append(bubble);$("chat").scrollTop=$("chat").scrollHeight;
+}
+function setBusy(on){$("send").disabled=on;$("typing").style.display=on?"block":"none"}
+function resetImage(){imageData="";$("file").value="";$("preview").style.display="none"}
+$("attach").onclick=()=>$("file").click();
+$("file").onchange=()=>{
+ const f=$("file").files?.[0];if(!f)return;
+ if(!["image/png","image/jpeg","image/webp"].includes(f.type)||f.size>5*1024*1024){alert("Выбери PNG, JPG или WEBP до 5 МБ.");resetImage();return}
+ const reader=new FileReader();reader.onload=()=>{imageData=reader.result;$("previewImg").src=imageData;$("fileName").textContent=f.name;$("preview").style.display="flex"};reader.readAsDataURL(f)
+};
+$("removeImage").onclick=resetImage;
+async function sendMessage(textOverride){
+ const text=(textOverride??$("prompt").value).trim();
+ if(!text&&!imageData)return;
+ const img=imageData;
+ addMessage("user",text||"Посмотри задание на фотографии.",img);
+ const message={role:"user",text:text||"Реши задание на фотографии. Если условие читается, сначала перепиши его.",image:img||null};
+ history.push(message);
+ $("prompt").value="";$("prompt").style.height="42px";resetImage();setBusy(true);
+ try{
+  const messages=history.slice(-MAX_HISTORY).map(m=>({role:m.role,text:m.text,image:m.image||undefined}));
+  const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||"Ошибка сервера");
+  history.push({role:"assistant",text:data.answer});
+  addMessage("assistant",data.answer);
+ }catch(e){
+  const msg=e.message||"Не удалось связаться с ИИ.";
+  addMessage("assistant","Не получилось получить ответ: "+msg);
+  history.pop();
+ }finally{setBusy(false);$("chat").scrollTop=$("chat").scrollHeight}
+}
+$("send").onclick=()=>sendMessage();
+$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
+$("prompt").addEventListener("input",()=>{$("prompt").style.height="42px";$("prompt").style.height=Math.min($("prompt").scrollHeight,130)+"px"});
+document.querySelectorAll(".suggestion").forEach(b=>b.onclick=()=>sendMessage(b.textContent));
+$("newchat").onclick=()=>{history=[];$("chat").innerHTML='<div class="welcome" id="welcome"><div class="emoji">📚🎄</div><h2>Новый разговор!</h2><p>Какое задание будем разбирать?</p></div>';resetImage()};
+</script>
+
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+</body></html>
